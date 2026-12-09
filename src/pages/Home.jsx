@@ -1,66 +1,56 @@
-import { useCallback, useRef, useState } from 'react'
-import { About } from '../components/About'
-import { Backdrop } from '../components/Backdrop'
-import { Contact } from '../components/Contact'
-import { Experience } from '../components/Experience'
-import { Footer } from '../components/Footer'
-import { Hero } from '../components/Hero'
-import { Highlights } from '../components/Highlights'
-import { Intro } from '../components/Intro'
-import { Marquee } from '../components/Marquee'
-import { Nav } from '../components/Nav'
-import { ParticleField } from '../components/ParticleField'
-import { useActiveSection } from '../hooks/useActiveSection'
-import { useReducedMotion } from '../hooks/useReducedMotion'
-import { useScrollTheme } from '../hooks/useScrollTheme'
-import { ApplyButton } from '../components/ApplyButton'
+import { lazy, Suspense, useEffect } from 'react'
 import { QuickDock } from '../components/QuickDock'
-import { SHOW_INTRO } from '../data/site'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSmoothScroll } from '../lib/useSmoothScroll'
-import { useScrollScenes } from '../hooks/useScrollScenes'
+import { CineAbout, CineContact, CineExpertise, CineHero, CineJourney, CineMarquee, CineNav } from '../cinema/sections'
+import '../cinema/cine.css'
 
-// Play the intro once per visit, not every time someone comes back from /apply.
-let introSeen = false
+// three.js is large, so the 3D layer loads in its own chunk after the page has painted.
+const Scene3D = lazy(() => import('../cinema/Scene3D').then((m) => ({ default: m.Scene3D })))
+
+// Open the letterbox once per visit, not every time someone comes back from /apply.
+let opened = false
 
 export default function Home() {
   const reduced = useReducedMotion()
   const animate = !reduced
-  const [introDone, setIntroDone] = useState(introSeen)
-  const finishIntro = useCallback(() => {
-    introSeen = true
-    setIntroDone(true)
-  }, [])
-  const showIntro = SHOW_INTRO && animate && !introDone
+  const playIntro = animate && !opened
+  useSmoothScroll(animate)
 
-  const dimRef = useRef(null)
-  useScrollTheme(dimRef)
-  const active = useActiveSection()
-  useSmoothScroll(animate && !showIntro)
-  useScrollScenes(animate && !showIntro)
+  // The cinematic theme (dark page, its own fonts) applies only while this page is shown,
+  // so the /apply and /admin pages keep their existing look.
+  useEffect(() => {
+    document.documentElement.classList.add('cine')
+    opened = true
+    return () => document.documentElement.classList.remove('cine')
+  }, [])
 
   return (
-    <>
+    <div className="cine-root">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <ParticleField animate={animate} />
-      {showIntro && <Intro onDone={finishIntro} />}
-      <Backdrop dimRef={dimRef} />
-      <Nav active={active} animate={animate} />
-      <main id="main">
-        <div className="pin">
-          <Hero animate={animate} ready={!showIntro} />
-          {showIntro && <div className="pin-space" aria-hidden="true" />}
+      <Suspense fallback={null}>
+        <Scene3D animate={animate} />
+      </Suspense>
+      <div className="cine-vignette" aria-hidden="true" />
+      <div className="cine-grain" aria-hidden="true" />
+      {playIntro && (
+        <div className="cine-letterbox" aria-hidden="true">
+          <i />
+          <i />
         </div>
-        <Marquee />
-        <About animate={animate} />
-        <Experience />
-        <Highlights animate={animate} />
-        <Contact animate={animate} />
+      )}
+      <CineNav animate={animate} />
+      <main id="main">
+        <CineHero animate={animate} />
+        <CineMarquee animate={animate} />
+        <CineAbout animate={animate} />
+        <CineExpertise animate={animate} />
+        <CineJourney animate={animate} />
+        <CineContact animate={animate} />
       </main>
-      <Footer />
-      <ApplyButton />
       <QuickDock animate={animate} />
-    </>
+    </div>
   )
 }
