@@ -5,7 +5,7 @@ import photo from '../assets/photo.jpg'
 import { about, contact, education, highlights, marquee, navLinks, profile, skills, timeline } from '../data/site'
 import { CopyButton } from '../components/CopyButton'
 import { MobileMenu } from '../components/MobileMenu'
-import { CountUp, FadeIn, Magnet, ScrollChars } from './motion'
+import { CountUp, FadeIn, ScrollChars } from './motion'
 
 const tel = profile.phone.replace(/\s/g, '')
 
@@ -86,10 +86,10 @@ export function CineHero({ animate }) {
 
       <motion.div className="c-portrait" style={still ? undefined : { y: portraitY, scale: portraitScale }}>
         <FadeIn delay={0.8} y={60} duration={1.3} enabled={animate}>
-          <Magnet strength={14} padding={160} enabled={animate} className="c-portrait-magnet">
+          <div className="c-portrait-magnet">
             <img src={photo} alt={`Portrait of ${profile.name}`} width="720" height="720" fetchPriority="high" />
             <span className="glint" aria-hidden="true" />
-          </Magnet>
+          </div>
         </FadeIn>
       </motion.div>
 
