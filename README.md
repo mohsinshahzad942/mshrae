@@ -20,7 +20,20 @@ npm run lint
 
 All text lives in `src/data/site.js`: profile, roles for the typing effect, experience, highlights, skills and contact details. The portrait is `src/assets/photo.jpg`.
 
-## Structure
+## Home page (cinematic 3D)
+
+The home page lives in `src/cinema/` and is composed in `src/pages/Home.jsx`:
+
+- `Scene3D.jsx`: fixed three.js layer of smoked-glass, iridescent and gold objects. Scrolling dollies the camera
+  down through them and the pointer tilts the view. Loaded as its own chunk; a still frame with reduced motion.
+- `sections.jsx`: nav, hero (giant name, magnetic portrait, letterbox opening), scroll marquee, About with
+  scroll-lit text and count-up stats, Expertise (light interlude), Experience as sticky stacking cards, Contact.
+- `motion.jsx`: FadeIn, Magnet, ScrollChars and CountUp helpers.
+- `cine.css`: the dark theme, scoped to `html.cine` so `/apply` and `/admin` keep their own look.
+
+The older light-theme components below are no longer used by the home page and can be deleted.
+
+## Structure (previous light theme)
 
 ```
 src/
