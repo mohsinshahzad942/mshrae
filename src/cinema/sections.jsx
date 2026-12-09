@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { Link } from 'react-router'
 import photo from '../assets/photo.jpg'
@@ -8,9 +8,6 @@ import { MobileMenu } from '../components/MobileMenu'
 import { CountUp, FadeIn, ScrollChars } from './motion'
 
 const tel = profile.phone.replace(/\s/g, '')
-
-// The 3D portrait shares three.js with the background scene, so it loads in that chunk after first paint.
-const Portrait3D = lazy(() => import('./Portrait3D').then((m) => ({ default: m.Portrait3D })))
 
 export function CineNav({ animate }) {
   return (
@@ -53,8 +50,6 @@ export function CineHero({ animate }) {
   const portraitY = useTransform(scrollYProgress, [0, 1], [0, -90])
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.92])
   const still = !animate
-  const [solid, setSolid] = useState(false)
-  const onReady = useCallback(() => setSolid(true), [])
 
   return (
     <header className="c-hero" id="top" ref={ref}>
@@ -91,23 +86,10 @@ export function CineHero({ animate }) {
 
       <motion.div className="c-portrait" style={still ? undefined : { y: portraitY, scale: portraitScale }}>
         <FadeIn delay={0.8} y={60} duration={1.3} enabled={animate}>
-          <div className={`c-portrait-magnet${solid ? ' is-3d' : ''}`}>
+          <div className="c-portrait-magnet">
             <img src={photo} alt={`Portrait of ${profile.name}`} width="720" height="720" fetchPriority="high" />
             <span className="glint" aria-hidden="true" />
-            {animate && (
-              <Suspense fallback={null}>
-                <Portrait3D src={photo} onReady={onReady} />
-              </Suspense>
-            )}
           </div>
-          {animate && (
-            <span className={`c-turn${solid ? ' on' : ''}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2M18.5 2v4h-4M5.5 22v-4h4" />
-              </svg>
-              Drag to turn
-            </span>
-          )}
         </FadeIn>
       </motion.div>
 
